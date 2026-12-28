@@ -72,10 +72,10 @@ The application extracts text from a PDF, splits it into chunks, generates vecto
 | PyPDF2 | PDF text extraction |
 | NumPy | Numerical operations |
 | FAISS | Vector similarity search |
-| OpenAI Embeddings | Document/question embeddings |
+| Ollama `nomic-embed-text` | Document/question embeddings |
+| Streamlit | Web interface |
 | Ollama | Local LLM |
 | Pickle | Store document metadata |
-| python-dotenv | Environment variables |
 
 ---
 
@@ -86,14 +86,12 @@ Doc_RAG/
 │
 ├── pdfvector.py
 ├── questionvector.py
-├── rag.py
 │
 ├── chunks.pkl
 ├── vector.index
 │
 ├── SAA-C02 study guide .pdf
 │
-├── .env
 ├── .gitignore
 ├── pyproject.toml
 └── uv.lock
@@ -134,7 +132,7 @@ source .venv/bin/activate
 ### 3. Install Python Dependencies
 
 ```bash
-python -m pip install faiss-cpu numpy PyPDF2 openai python-dotenv ollama
+python -m pip install faiss-cpu numpy PyPDF2 ollama streamlit
 ```
 
 ---
@@ -149,10 +147,11 @@ After installation, verify it:
 ollama --version
 ```
 
-Pull a local language model:
+Pull the language model and the embedding model:
 
 ```bash
 ollama pull llama3.2
+ollama pull nomic-embed-text
 ```
 
 Verify the model:
@@ -166,6 +165,7 @@ You should see something similar to:
 ```text
 NAME
 llama3.2
+nomic-embed-text
 ```
 
 You can also run it directly:
@@ -175,52 +175,6 @@ ollama run llama3.2
 ```
 
 > **Note:** Ollama needs to be running when the RAG application generates answers.
-
----
-
-## 🔑 OpenAI API Key
-
-The project can use OpenAI for embeddings while using Ollama for the actual answer generation.
-
-Create a `.env` file:
-
-```dotenv
-OPENAI_API_KEY=your_api_key_here
-```
-
-The application reads the key from the environment.
-
----
-
-## 🔐 Security
-
-- Never commit `.env` to GitHub.
-
-Recommended `.gitignore`:
-
-```gitignore
-# Python
-.venv/
-__pycache__/
-*.pyc
-
-# Environment variables
-.env
-.env.*
-
-# Generated vector database
-*.index
-*.pkl
-
-# Documents
-*.pdf
-
-# IDE
-.idea/
-.vscode/
-```
-
-> ⚠️ **Important:** If an API key is accidentally exposed, revoke it immediately and create a new one.
 
 ---
 
@@ -247,7 +201,7 @@ Text Extraction
  ↓
 Text Chunking
  ↓
-OpenAI Embeddings
+Ollama Embeddings
  ↓
 FAISS
  ↓
@@ -269,7 +223,7 @@ chunks.pkl
 Start the question/RAG application:
 
 ```bash
-python questionvector.py
+streamlit run questionvector.py
 ```
 
 **Example:**
@@ -325,7 +279,7 @@ Ollama / llama3.2
 Answer
 ```
 
-This allows the language model to run locally rather than using a paid OpenAI chat model.
+Embeddings and answers both run locally, so no API key is needed.
 
 For example:
 
@@ -354,7 +308,7 @@ Extracted Text
 Chunks
  │
  ▼
-OpenAI Embeddings
+Ollama Embeddings
  │
  ▼
 FAISS
@@ -366,7 +320,7 @@ FAISS
 Question
  │
  ▼
-OpenAI Embedding
+Ollama Embedding
  │
  ▼
 FAISS Search
@@ -410,7 +364,7 @@ Example:
 Using Ollama provides several advantages:
 
 - Local LLM execution
-- No OpenAI chat-completion cost
+- No API cost
 - Data can remain on the local machine
 - Easy to switch between different open models
 - Useful for experimenting with RAG
@@ -436,7 +390,6 @@ Possible improvements include:
 - Reranking
 - Conversation history
 - Better source citations
-- Local embedding models
 - Persistent vector databases
 - Configurable Ollama models
 - RAG evaluation
